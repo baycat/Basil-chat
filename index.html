@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat Sistemi</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #181825;
+      color: white;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: #242438;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+    }
+
+    #chatBox {
+      display: none;
+      width: 400px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #5a5af0;
+      color: white;
+      cursor: pointer;
+    }
+
+    #messages {
+      height: 300px;
+      overflow-y: auto;
+      background: #1b1b2d;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+
+    .msg {
+      padding: 6px;
+      background: #333355;
+      border-radius: 5px;
+      margin-bottom: 5px;
+    }
+
+    /* Logs butonu */
+    #logsBtn {
+      width: 100%;
+      background: #4444aa;
+      color: white;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Giriş / Kayıt Kutusu -->
+  <div class="box" id="authBox">
+    <h2>Giriş Yap / Kaydol</h2>
+    <input id="user" placeholder="Kullanıcı adı">
+    <input id="pass" type="password" placeholder="Şifre">
+    <button onclick="register()">Kaydol</button>
+    <button onclick="login()">Giriş Yap</button>
+  </div>
+
+  <!-- Chat Kutusu -->
+  <div class="box" id="chatBox">
+    <button onclick="showLogs()" id="logsBtn">Logs</button>
+    <h2>Chat Odası</h2>
+
+    <div id="messages"></div>
+
+    <input id="msg" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter') send()">
+    <button onclick="send()">Gönder</button>
+    <button onclick="logout()">Çıkış Yap</button>
+  </div>
+
+<script>
+  let users = JSON.parse(localStorage.getItem("users") || "{}");
+  let currentUser = localStorage.getItem("currentUser");
+
+  if (currentUser) showChat();
+
+  function register() {
+    let u = user.value.trim();
+    let p = pass.value.trim();
+
+    if (!u || !p) return alert("Boş bırakma!");
+    if (users[u]) return alert("Bu kullanıcı var!");
+
+    users[u] = p;
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Kayıt başarılı!");
+  }
+
+  function login() {
+    let u = user.value.trim();
+    let p = pass.value.trim();
+
+    if (!users[u]) return alert("Kullanıcı yok!");
+    if (users[u] !== p) return alert("Şifre yanlış!");
+
+    currentUser = u;
+    localStorage.setItem("currentUser", u);
+
+    showChat();
+  }
+
+  function showChat() {
+    document.getElementById("authBox").style.display = "none";
+    document.getElementById("chatBox").style.display = "block";
+    loadMessages();
+    setInterval(loadMessages, 500);
+  }
+
+  function send() {
+    let text = msg.value.trim();
+    if (!text) return;
+
+    let data = JSON.parse(localStorage.getItem("messages") || "[]");
+    data.push({ user: currentUser, text });
+
+    localStorage.setItem("messages", JSON.stringify(data));
+    msg.value = "";
+    loadMessages();
+  }
+
+  function loadMessages() {
+    let data = JSON.parse(localStorage.getItem("messages") || "[]");
+    let box = document.getElementById("messages");
+
+    box.innerHTML = data
+      .map(m => `<div class="msg"><b>${m.user}:</b> ${m.text}</div>`)
+      .join("");
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function logout() {
+    localStorage.removeItem("currentUser");
+    location.reload();
+  }
+
+  /* ---------------------
+     LOGS (HESAP LİSTESİ)
+  ---------------------- */
+  function showLogs() {
+    let users = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if (Object.keys(users).length === 0) {
+      alert("Kayıtlı hesap yok.");
+      return;
+    }
+
+    let list = "Kayıtlı Hesaplar:\n\n";
+
+    for (let username in users) {
+      list += "- " + username + "\n";
+    }
+
+    alert(list);
+  }
+</script>
+
+</body>
+</html>
